@@ -1,0 +1,42 @@
+{
+  "snapshot_sha256": "7b5626f0ae2b9afa602cead79d4d13fd04c15bd1e0626ecba69c84a26d27ba51",
+  "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "modules_checked": 1183,
+  "terminal_declarations": {
+    "TenChores.transfer_complete": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TenChores.efx_through_three_more_of_designated": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TenChores.BaseWork.designatedSix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TenChores.designated_seven": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TenChores.exact_efx_through_ten": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TenChores.exact_efx_on_items": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "TenChores.exact_efx_finite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}

@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact EFX for three agents and up to ten additive chores},pdfauthor={Heming Xiao}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EFX}{\mathrm{EFX}}
+\newcommand{\R}{\mathbb R}
+\title{Exact EFX for three agents and up to ten additive chores}
+\author{Heming Xiao\\[-1pt]\small Independent Research}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a computer-assisted proof that three agents can divide up to ten
+indivisible chores with arbitrary nonnegative additive costs so that, after
+removing any one of her own chores, each agent weakly prefers her remaining
+bundle to either other bundle. The proof gives a reduction at arbitrary
+cardinality. If a prescribed agent can always receive a cheapest whole bundle
+in an EFX allocation on \(k\) chores, then ordinary EFX exists through
+\(k+3\) chores, for \(k\ge2\). The reduction reinserts three personal
+minimum-cost chores. An exact arrangement of linear comparisons verifies
+the two possible patterns of preferences among these chores. We give
+Lean proofs of the previously stated prescribed-agent properties for six
+and seven chores. Lean~4.36.0 checks the resulting ten-chore theorem.
+\end{abstract}
+
+\section{Statement and reduction}
+Let \(M\) be a finite set of chores and \(N=\{0,1,2\}\). Agent \(i\)'s
+cost for \(S\subseteq M\) is \(c_i(S)=\sum_{g\in S}c_i(g)\), with each
+\(c_i(g)\in\R_{\ge0}\). An allocation \(A\) is a labelled partition of
+\(M\), allowing empty bundles. It is EFX when
+\[
+ c_i(A_i\setminus\{g\})\le c_i(A_j)
+ \qquad(i,j\in N,\ j\ne i,\ g\in A_i).
+\]
+In particular a zero-cost owned chore is eligible for deletion.
+Write \(E(m)\) for EFX existence for every such instance with \(m\) chores.
+Write \(P(m)\) for the stronger assertion that, for every instance and
+every agent \(d\) named before the allocation, there is an EFX allocation
+with \(c_d(A_d)\le c_d(A_j)\) for every \(j\).
+
+\begin{theorem}\label{thm:ten}
+\(E(m)\) holds for \(0\le m\le10\).
+\end{theorem}
+
+\begin{proposition}\label{prop:transfer}
+For \(k\ge2\), \(P(k)\) implies \(E(m)\) for every \(m\le k+3\).
+\end{proposition}
+
+For every number of agents at least four, additive counterexamples are known
+\cite{hetao}. For three agents Zhang proved \(E(7)\) and \(E(8)\) \cite{zhang}. A public candidate proof
+reports \(E(9)\) \cite{nine}. Its ancillary note states \(P(6)\) and \(P(7)\)
+and exhibits failure of \(P(8)\) \cite{designated}. The new step developed
+here is the three-chore transfer, especially the extension in the mutual
+pair case. A public computation for ten and eleven chores requires all
+costs to lie in a shared three-value alphabet \cite{threevalues}.
+
+\newpage
+\section{Reinserting minimum-cost chores}
+\begin{lemma}\label{lem:insert}
+Suppose \(g_i\) is a cheapest chore for agent \(i\) in the full instance
+and the three chosen chores are distinct. Agent \(i\) points to the owner
+of a weakly cheaper one of the other two chosen chores. In a directed
+three-cycle, any EFX allocation of the old chores extends to EFX. In a
+mutual pair, the same conclusion holds if the agent outside the pair has
+a cheapest whole old bundle in the given EFX allocation. In both cases the
+old bundles can be kept intact and reassigned.
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{prop:transfer}]
+Padding by common zero-cost chores and then erasing them preserves every
+original comparison, including whole-bundle comparisons for the designated
+agent. Thus \(P(k)\) gives \(P(s)\) and \(E(s)\) for \(s\le k\).
+Proceed by induction for \(k<m\le k+3\). If two agents share a cheapest
+chore, delete it, apply \(E(m-1)\), and reinsert it by the matching lemma
+of Kobayashi, Mahara and Sakamoto \cite[Lemma 4.2]{kms}. The old EFX
+allocation supplies a perfect matching and the deleted chore is weakly
+cheapest for two of the three agents, exactly the hypotheses of the lemma.
+
+Otherwise the three minimum sets are pairwise disjoint. Choose \(g_i\) in
+each and draw the arrows in Lemma~\ref{lem:insert}, breaking ties arbitrarily.
+A loopless functional digraph on three vertices has a three-cycle or a
+mutual pair. The old inventory has \(m-3\le k\) chores. In the cycle case
+use \(E(m-3)\). In the pair case identify the outsider from the arrows
+\emph{before} using \(P(m-3)\) with that outsider designated. Lemma
+\ref{lem:insert} gives the required allocation in either case.
+\end{proof}
+
+\paragraph{An exact row test for Lemma~\ref{lem:insert}.}
+There are \(6\cdot3^3=162\) options: permute the old bundles among their
+new owners and choose a destination for each of the three chores. Fix an
+observer \(i\). We use the minimum-lowering observation from the nine-chore
+proof \cite{nine}. In this row alone lower \(c_i(g_i)\) to zero. Restoring its
+true price later preserves EFX: if \(i\) owns \(g_i\), deleting it leaves
+the same residual bill and it is a cheapest owned chore at the true prices.
+Otherwise only a rival's bill increases.
+
+Let \(b_j\) be the old bill of pile \(j\) in row \(i\), and \(z_j\) the
+total new cost placed on it at the lowered price. For an option giving
+old pile \(p\) to \(i\), put \(t=\min_{j\ne p}(b_j+z_j)\). Require
+\[
+ r_p+z_p\le t,\qquad
+ b_p+z_p-c_i(g)\le t\quad\hbox{for each newly assigned }g,
+ \qquad
+ r_p=\begin{cases}\min_j b_j,&p=i,\\ b_p,&p\ne i.\end{cases}
+\]
+If an old chore is deleted from the original own pile, old EFX and
+nonnegative costs bound the residual by \(\min_j b_j\). On another pile,
+its full old bill bounds every old deletion. Imposing this sufficient
+test even on an empty old pile is harmless once coverage has been shown.
+
+\newpage
+\section{Why finitely many comparisons cover all prices}
+Subtract the first old bill in each row and divide by the sum of the two
+foreign new prices when that sum is positive. Locally name the old piles
+by own, preferred foreign and remaining foreign. Their bills become
+\((0,x,y)\) and the three new prices become \((0,u,1-u)\),
+\(0\le u\le\tfrac12\). In the mutual-pair case the outsider must also have
+\(0\le x,y\). Every comparison on the preceding page can change truth
+only when \(x,y\), or \(y-x\), meets a member of
+\[
+ T=\{h u+\ell(1-u):h,\ell\in\{-1,0,1\}\}.
+\]
+Here the coefficients follow from taking differences between sums over
+disjoint new-item subsets, also after a deletion. The walls defining
+the cheapest old pile are included because \(0\in T\).
+
+For fixed \(u\), all changes in the order of the horizontal and diagonal
+walls \(y\in T\cup(x+T)\) occur at \(x\in T-T\). Add the vertical walls
+\(x\in T\). The order of the resulting affine functions of \(u\) changes
+only at the following partition points:
+\[
+ 0,\quad 1/5,\quad 1/4,\quad 1/3,\quad 2/5,\quad 3/7,\quad 1/2.
+\]
+The verifier computes these points from the affine functions and takes a
+rational point in each successive open interval in \(u,x,y\), including
+the unbounded intervals in \(x,y\). Each of the 2,964 representatives gives
+a set of passing options for one observer. Relabel each row back to common
+physical labels before intersecting the three sets. A superset may be
+discarded when an included set is also present, since any option chosen
+from the smaller set passes the larger one.
+
+\begin{center}
+\begin{tabular}{lrrr}
+Arrow pattern & Row sets retained & Triple intersections & Sufficient options\\
+\hline
+Mutual pair, outsider designated & \(51\cdot51\cdot17\) & \(44{,}217\) & 12\\
+Directed three-cycle & \(51\cdot51\cdot51\) & \(132{,}651\) & 32
+\end{tabular}
+\end{center}
+Every intersection meets its stated list of options. For each option the
+acceptance conditions at the lowered prices are closed. Their finite union
+therefore covers the closure of the generic price domain, including ties
+and zero foreign-price sums. To see this last point before normalization,
+approximate both foreign zeros by positive ordered prices in the same
+arrow pattern. Old bills may be perturbed within the designated-favorite
+cone. The option set is finite, so an option recurring along this sequence
+satisfies the limiting weak inequalities. Restoring the original private
+price in each row now proves Lemma~\ref{lem:insert}.
+
+The supplement supplies the option lists and a standard-library Python
+checker using exact rational arithmetic. It also checks the short lists
+at the original prices by independent linear-real-arithmetic queries, for
+each of the eight possible old-pile occupancy patterns.
+
+\newpage
+\section{The seven-chore base and verification scope}
+For \(P(7)\), designate agent \(C\); call the other agents \(A,B\). Sort
+the seven physical items by \(A\)'s costs. Choose a minimum item for \(B\).
+If it is the first item, delete it and use the separately certified
+\(P(6)\). Restore it by shared-minimum insertion preserving \(C\)'s
+whole-bundle guarantee. The ordinary conclusion of the published matching
+lemma alone would not supply this additional guarantee.
+
+Here is the preserving argument. Let each helper point to an owner of a
+cheapest old pile, possibly herself. If the helpers contain a directed
+cycle, give each member the pile she points to and put the new item
+on one such pile. A cheapest new-item deletion leaves its old bill; \(C\)
+keeps a cheapest pile. Otherwise both helper paths terminate at \(C\).
+Put the item on \(C\)'s old pile and let \(C\) take a cheapest resulting
+pile. If \(C\) takes helper \(h\)'s pile, reassign along the path from
+\(h\) to \(C\); the last helper receives a cheapest old pile plus the new
+item. Every helper off the path keeps her old bill and faces the same or
+higher rival bills. This includes ties and empty piles.
+
+For each of the other six positions of \(B\)'s minimum, a menu consists of
+several complete labelled allocations. The verifier proves two statements:
+for every admissible pair of helper rows there is a menu in which
+\emph{every} entry satisfies both helpers' EFX comparisons; and for each
+menu and every \(C\) row, \emph{some} entry gives \(C\) a cheapest whole
+pile. Choosing the menu first and then its entry gives the simultaneous
+guarantee. Each queried inequality is a sum of original item prices.
+The six roots have respectively 429, 539, 541, 645, 890 and 1,027 menus.
+The separate six-chore computation checks all 720 helper orders after
+fixing the other helper's order by relabelling. The supplement records the
+input hashes, exact failure formulas and cvc5 results. This proves \(P(7)\);
+Proposition~\ref{prop:transfer} with \(k=7\) proves Theorem~\ref{thm:ten}.
+The known failure of \(P(8)\) leaves \(E(11)\) undecided by this reduction.
+
+\paragraph{Scope of machine verification.}
+The Lean 4.36.0 kernel checks Theorem~\ref{thm:ten} on any finite type of
+at most ten chores. For the seven-chore base, the kernel checks exact
+integer combinations of price inequalities and replays propositional
+resolution certificates. The theorem \nolinkurl{TenChores.exact_efx_finite}
+takes the size bound and the
+nonnegativity of the costs as hypotheses. Its axiom audit lists
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+In a separate build environment, two AI agents divided the reproduction work:
+one rebuilt all 1,183 project modules from source and audited the resulting
+declarations, and the other compared Theorem~\ref{thm:ten} with the Lean
+statement. The 44 integer witnesses for the lower bounds in Section~5
+were checked separately.
+
+\paragraph{Author contributions and AI disclosure.}
+Heming Xiao initiated and directed the project, oversaw the Lean verification
+of the six- and seven-chore base cases, and arranged a separate rebuild of the
+full Lean proof. OpenAI Codex agents developed the mathematical argument,
+formalized it in Lean, wrote the verification code, and drafted the manuscript.
+Independent human review of the full proof remains pending.
+
+\newpage
+\section{How small can a fixed list of insertions be?}
+The counts of 12 and 32 in the table are sharp for a single universal list
+of intact-bundle insertion options in the stated, canonically labelled
+arrow pattern. This counts fixed options that must collectively cover all
+admissible inputs; the algorithm can still choose its option after seeing
+the prices. The requirement that all old bundles remain intact is essential
+to the formulation.
+
+For the lower bounds the supplement gives 12 mutual-pair instances and
+32 cycle instances. Each has six old chores in three bundles of two, plus
+the three new chores, with explicit integer prices. On each instance an
+independent verifier reconstructs the 162 options from the physical
+allocations, checks the old hypotheses, and tests every actual deletion.
+Within each family the sets of successful options are nonempty and
+pairwise disjoint. A fixed covering list must contain a different option
+for each witness. These lower bounds meet the upper bounds verified by
+the arrangement; in particular they hold for ordinary EFX itself under
+the intact-bundle restriction.
+
+\begin{thebibliography}{9}
+\bibitem{kms}
+Y. Kobayashi, R. Mahara and S. Sakamoto.
+EFX allocations for indivisible chores: Matching-based approach.
+\emph{Theoretical Computer Science} 1026 (2025), 115010.
+\href{https://doi.org/10.1016/j.tcs.2024.115010}{doi:10.1016/j.tcs.2024.115010}.
+The single-chore reinsertion statement used here is Lemma 4.2 of the
+\href{https://arxiv.org/html/2305.04168v1\#S4}{arXiv version}.
+
+\bibitem{zhang} X. Zhang.
+EFX Allocations for Three Agents and Seven or Eight Chores. 2026.
+\href{https://arxiv.org/abs/2609.10585}{arXiv:2609.10585}.
+
+\bibitem{nine} Anonymous (creator of the archived record).
+Nine chores for three agents. 2026. Candidate proof, with data and code.
+\href{https://doi.org/10.5281/zenodo.23234194}{doi:10.5281/zenodo.23234194}.
+
+\bibitem{designated} Nine-chores project.
+Novelty-gate rerun: a prescribed agent receives an envy-free bundle.
+7 October 2026, Sections 1, 3 and 6.
+\href{https://github.com/ipitchford/efx-nine-chores/blob/882c9cce17f0d87da89d4f0137ba255ab1c9be7f/novelty_designated_addendum.md}{Fixed revision of the ancillary note}.
+The note reports an Ethos-checked six-chore refutation, a Z3 result for
+seven whose certificate export remained incomplete, and a checked
+eight-chore obstruction.
+
+\bibitem{threevalues} \texttt{mfflanag1}.
+EFX research snapshots: common-tri-valued chores. Research repository.
+\href{https://github.com/mfflanag1/efx-research-snapshots/tree/b93e39bae1282daf7e74ee8d9969c97dc987d4ad}{Snapshot consulted 2 December 2026}.
+
+\bibitem{hetao} W. He and B. Tao.
+EFX for Additive Chores: Nonexistence, Pareto Incompatibility, and
+Bi-Valued Existence. 2026.
+\href{https://arxiv.org/abs/2606.08872v3}{arXiv:2606.08872v3}.
+\end{thebibliography}
+\end{document}

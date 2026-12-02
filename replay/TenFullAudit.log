@@ -1,0 +1,24 @@
+TenChores.designated_seven : TenChores.Designated 7
+TenChores.efx_through_three_more_of_designated {k : ℕ} (hk : 2 ≤ k) (prescribed : TenChores.Designated k) {m : ℕ}
+  (bound : m ≤ k + 3) : TenChores.Ordinary m
+TenChores.exact_efx_through_ten {m : ℕ} (hm : m ≤ 10) : TenChores.Ordinary m
+TenChores.exact_efx_on_items (items : Finset ℕ) (size : items.card ≤ 10) (cost : Fin 3 → ℕ → ℝ)
+  (nonneg : ∀ (i : Fin 3), ∀ g ∈ items, 0 ≤ cost i g) :
+  ∃ owner,
+    ∀ (i j : Fin 3),
+      ∀ g ∈ items,
+        owner g = i →
+          (∑ h ∈ items.erase g, if owner h = i then cost i h else 0) ≤ ∑ h ∈ items, if owner h = j then cost i h else 0
+TenChores.exact_efx_finite.{u_1} {G : Type u_1} [Fintype G] [DecidableEq G] (size : Fintype.card G ≤ 10)
+  (cost : Fin 3 → G → ℝ) (nonneg : ∀ (i : Fin 3) (g : G), 0 ≤ cost i g) :
+  ∃ owner,
+    ∀ (i j : Fin 3) (g : G),
+      owner g = i →
+        (∑ x ∈ Finset.univ.erase g, if owner x = i then cost i x else 0) ≤ ∑ x, if owner x = j then cost i x else 0
+'TenChores.transfer_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TenChores.efx_through_three_more_of_designated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TenChores.BaseWork.designatedSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TenChores.designated_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TenChores.exact_efx_through_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TenChores.exact_efx_on_items' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TenChores.exact_efx_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
